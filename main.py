@@ -458,7 +458,6 @@ def _ensure_extension_allowed(tool_name: str, candidate: Path) -> Optional[str]:
 
 
 def _ensure_size_within_limit(tool_name: str, candidate: Path) -> Optional[str]:
-    max_bytes = MAX_FILE_BYTES.get(tool_name)
     if not max_bytes:
         return None
     size = candidate.stat().st_size
