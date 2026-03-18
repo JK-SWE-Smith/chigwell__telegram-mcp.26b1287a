@@ -285,6 +285,17 @@ def validate_id(*param_names_to_validate):
                     )
 
                 if isinstance(param_value, list):
+                    validated_value, error_msg = validate_single_id(param_value, param_name)
+                    if error_msg:
+                        return log_and_format_error(
+                            func.__name__,
+                            ValidationError(error_msg),
+                            prefix="VALIDATION-001",
+                            user_message=error_msg,
+                            **{param_name: param_value},
+                        )
+                    kwargs[param_name] = validated_value
+                else:
                     validated_list = []
                     for item in param_value:
                         validated_item, error_msg = validate_single_id(item, param_name)
@@ -298,17 +309,6 @@ def validate_id(*param_names_to_validate):
                             )
                         validated_list.append(validated_item)
                     kwargs[param_name] = validated_list
-                else:
-                    validated_value, error_msg = validate_single_id(param_value, param_name)
-                    if error_msg:
-                        return log_and_format_error(
-                            func.__name__,
-                            ValidationError(error_msg),
-                            prefix="VALIDATION-001",
-                            user_message=error_msg,
-                            **{param_name: param_value},
-                        )
-                    kwargs[param_name] = validated_value
 
             return await func(*args, **kwargs)
 
