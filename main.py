@@ -406,13 +406,10 @@ def _dedupe_paths(paths: List[Path]) -> List[Path]:
 
 
 def _contains_forbidden_path_patterns(raw_path: str) -> Optional[str]:
-    value = raw_path.strip()
-    if not value:
-        return "Path must not be empty."
-    if any(token in value for token in DISALLOWED_PATH_PATTERNS):
-        return "Path contains disallowed wildcard/shell patterns."
-    if ".." in Path(value).parts:
-        return "Path traversal is not allowed."
+    """Check if the raw path contains forbidden path patterns."""
+    for pattern in DISALLOWED_PATH_PATTERNS:
+        if pattern in raw_path:
+            return f"Path contains forbidden character/pattern: {pattern}"
     return None
 
 
@@ -420,8 +417,6 @@ def _coerce_root_uri_to_path(uri: str) -> Path:
     parsed = urlparse(uri)
     if parsed.scheme != "file":
         raise ValueError(f"Unsupported root URI scheme: {parsed.scheme}")
-
-    decoded_path = unquote(parsed.path or "")
     if parsed.netloc and parsed.netloc not in ("", "localhost"):
         decoded_path = f"//{parsed.netloc}{decoded_path}"
     if os.name == "nt" and decoded_path.startswith("/") and len(decoded_path) > 2:
