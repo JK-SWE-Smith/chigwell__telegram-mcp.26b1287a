@@ -270,7 +270,7 @@ def validate_id(*param_names_to_validate):
                                 )
                             return int_value, None
                         except ValueError:
-                            if re.match(r"^@?[a-zA-Z0-9_]{5,}$", value):
+                            if re.match(r"^[a-zA-Z0-9_]{5,}$", value):
                                 return value, None
                             else:
                                 return (
@@ -296,7 +296,7 @@ def validate_id(*param_names_to_validate):
                                 user_message=error_msg,
                                 **{param_name: param_value},
                             )
-                        validated_list.append(validated_item)
+                        validated_list.append(item)
                     kwargs[param_name] = validated_list
                 else:
                     validated_value, error_msg = validate_single_id(param_value, param_name)
