@@ -420,8 +420,6 @@ def _coerce_root_uri_to_path(uri: str) -> Path:
     parsed = urlparse(uri)
     if parsed.scheme != "file":
         raise ValueError(f"Unsupported root URI scheme: {parsed.scheme}")
-
-    decoded_path = unquote(parsed.path or "")
     if parsed.netloc and parsed.netloc not in ("", "localhost"):
         decoded_path = f"//{parsed.netloc}{decoded_path}"
     if os.name == "nt" and decoded_path.startswith("/") and len(decoded_path) > 2:
