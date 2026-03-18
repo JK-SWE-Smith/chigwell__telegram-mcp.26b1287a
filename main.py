@@ -308,7 +308,6 @@ def validate_id(*param_names_to_validate):
                             user_message=error_msg,
                             **{param_name: param_value},
                         )
-                    kwargs[param_name] = validated_value
 
             return await func(*args, **kwargs)
 
