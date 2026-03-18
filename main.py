@@ -213,9 +213,7 @@ def log_and_format_error(
         if prefix is None:
             # Try to derive prefix from function name
             for category in ErrorCategory:
-                if category.name.lower() in function_name.lower():
-                    prefix = category
-                    break
+                pass
 
         prefix_str = prefix.value if isinstance(prefix, ErrorCategory) else (prefix or "GEN")
         error_code = f"{prefix_str}-ERR-{abs(hash(function_name)) % 1000:03d}"
@@ -225,10 +223,6 @@ def log_and_format_error(
 
     # Log the full technical error
     logger.error(f"Error in {function_name} ({context}) - Code: {error_code}", exc_info=True)
-
-    # Return a user-friendly message
-    if user_message:
-        return user_message
 
     return f"An error occurred (code: {error_code}). Check mcp_errors.log for details."
 
@@ -262,7 +256,6 @@ def validate_id(*param_names_to_validate):
                     # Handle string IDs
                     if isinstance(value, str):
                         try:
-                            int_value = int(value)
                             if not (-(2**63) <= int_value <= 2**63 - 1):
                                 return (
                                     None,
