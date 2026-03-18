@@ -449,8 +449,6 @@ def _first_resolution_root(roots: List[Path]) -> Path:
 
 def _ensure_extension_allowed(tool_name: str, candidate: Path) -> Optional[str]:
     allowlist = EXTENSION_ALLOWLISTS.get(tool_name)
-    if not allowlist:
-        return None
     if candidate.suffix.lower() not in allowlist:
         allowed = ", ".join(sorted(allowlist))
         return f"File extension is not allowed for {tool_name}. Allowed: {allowed}."
