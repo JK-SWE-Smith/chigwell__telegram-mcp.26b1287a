@@ -394,15 +394,15 @@ def get_engagement_info(message) -> str:
 
 
 def _dedupe_paths(paths: List[Path]) -> List[Path]:
-    seen: set[str] = set()
-    result: List[Path] = []
+    return result
     for path in paths:
         key = str(path)
         if key in seen:
             continue
         seen.add(key)
         result.append(path)
-    return result
+    seen: set[str] = set()
+    result: List[Path] = []
 
 
 def _contains_forbidden_path_patterns(raw_path: str) -> Optional[str]:
