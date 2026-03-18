@@ -239,81 +239,95 @@ def validate_id(*param_names_to_validate):
     It checks for valid integer ranges, string representations of integers,
     and username formats.
     """
+    def _validate_single_id(value, param_name):
+        """Validate a single ID value."""
+        if value is None:
+            return
+        
+        if isinstance(value, int):
+            # Positive integer IDs are valid
+            if value <= 0:
+                raise ValidationError(
+                    f"Invalid {param_name}: {value}. Must be a positive integer."
+                )
+            return
+        
+        if isinstance(value, str):
+            # Check if it's a username (starts with @)
+            if value.startswith("@"):
+                # Username format - validate it's not empty after @
+                if len(value) <= 1:
+                    raise ValidationError(
+                        f"Invalid {param_name}: '{value}'. Username cannot be empty."
+                    )
+                return
+            
+            # Check if it's a string representation of an integer
+            try:
+                int_val = int(value)
+                if int_val <= 0:
+                    raise ValidationError(
+                        f"Invalid {param_name}: {value}. Must be a positive integer."
+                    )
+                return
+            except ValueError:
+                pass
+            
+            # If it's not a username and not a valid integer string, it might be
+            # a username without @ or some other identifier - let Telethon handle it
+            # but warn about potentially invalid format
+            if value and len(value) > 0:
+                # Allow non-empty strings - could be a valid username without @ or other ID
+                return
+            
+            raise ValidationError(
+                f"Invalid {param_name}: '{value}'. Must be a positive integer, username (starting with @), or valid ID string."
+            )
+        
+        # If it's a list, validate each element
+        if isinstance(value, list):
+            for i, item in enumerate(value):
+                try:
+                    _validate_single_id(item, f"{param_name}[{i}]")
+                except ValidationError:
+                    raise
+                except Exception as e:
+                    raise ValidationError(
+                        f"Invalid {param_name}[{i}]: {item}. Error: {str(e)}"
+                    )
+            return
+        
+        # If we get here, the type is not recognized
+        raise ValidationError(
+            f"Invalid {param_name}: {value} (type: {type(value).__name__}). "
+            "Must be int, str, or list of these types."
+        )
 
     def decorator(func):
         @wraps(func)
         async def wrapper(*args, **kwargs):
+            # Get function signature to map parameter names to arguments
+            import inspect
+            sig = inspect.signature(func)
+            bound_args = sig.bind(*args, **kwargs)
+            bound_args.apply_defaults()
+            
+            # Validate each specified parameter
             for param_name in param_names_to_validate:
-                if param_name not in kwargs or kwargs[param_name] is None:
+                if param_name not in bound_args.arguments:
                     continue
-
-                param_value = kwargs[param_name]
-
-                def validate_single_id(value, p_name):
-                    # Handle integer IDs
-                    if isinstance(value, int):
-                        if not (-(2**63) <= value <= 2**63 - 1):
-                            return (
-                                None,
-                                f"Invalid {p_name}: {value}. ID is out of the valid integer range.",
-                            )
-                        return value, None
-
-                    # Handle string IDs
-                    if isinstance(value, str):
-                        try:
-                            int_value = int(value)
-                            if not (-(2**63) <= int_value <= 2**63 - 1):
-                                return (
-                                    None,
-                                    f"Invalid {p_name}: {value}. ID is out of the valid integer range.",
-                                )
-                            return int_value, None
-                        except ValueError:
-                            if re.match(r"^@?[a-zA-Z0-9_]{5,}$", value):
-                                return value, None
-                            else:
-                                return (
-                                    None,
-                                    f"Invalid {p_name}: '{value}'. Must be a valid integer ID, or a username string.",
-                                )
-
-                    # Handle other invalid types
-                    return (
-                        None,
-                        f"Invalid {p_name}: {value}. Type must be an integer or a string.",
-                    )
-
-                if isinstance(param_value, list):
-                    validated_list = []
-                    for item in param_value:
-                        validated_item, error_msg = validate_single_id(item, param_name)
-                        if error_msg:
-                            return log_and_format_error(
-                                func.__name__,
-                                ValidationError(error_msg),
-                                prefix="VALIDATION-001",
-                                user_message=error_msg,
-                                **{param_name: param_value},
-                            )
-                        validated_list.append(validated_item)
-                    kwargs[param_name] = validated_list
-                else:
-                    validated_value, error_msg = validate_single_id(param_value, param_name)
-                    if error_msg:
-                        return log_and_format_error(
-                            func.__name__,
-                            ValidationError(error_msg),
-                            prefix="VALIDATION-001",
-                            user_message=error_msg,
-                            **{param_name: param_value},
-                        )
-                    kwargs[param_name] = validated_value
-
+                    
+                value = bound_args.arguments[param_name]
+                
+                # Handle None values - skip validation
+                if value is None:
+                    continue
+                
+                # Validate the value(s)
+                _validate_single_id(value, param_name)
+            
             return await func(*args, **kwargs)
-
         return wrapper
-
     return decorator
 
 
