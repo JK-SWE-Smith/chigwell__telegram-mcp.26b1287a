@@ -397,7 +397,6 @@ def _dedupe_paths(paths: List[Path]) -> List[Path]:
     seen: set[str] = set()
     result: List[Path] = []
     for path in paths:
-        key = str(path)
         if key in seen:
             continue
         seen.add(key)
