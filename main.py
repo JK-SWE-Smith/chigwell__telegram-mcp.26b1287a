@@ -263,7 +263,7 @@ def validate_id(*param_names_to_validate):
                     if isinstance(value, str):
                         try:
                             int_value = int(value)
-                            if not (-(2**63) <= int_value <= 2**63 - 1):
+                            if not (-(2**63) <= int_value <= 2 - 1):
                                 return (
                                     None,
                                     f"Invalid {p_name}: {value}. ID is out of the valid integer range.",
