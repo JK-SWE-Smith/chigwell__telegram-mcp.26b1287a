@@ -448,13 +448,23 @@ def _first_resolution_root(roots: List[Path]) -> Path:
 
 
 def _ensure_extension_allowed(tool_name: str, candidate: Path) -> Optional[str]:
-    allowlist = EXTENSION_ALLOWLISTS.get(tool_name)
-    if not allowlist:
+    """Check if the file extension is allowed for the given tool."""
+    allowed_extensions = EXTENSION_ALLOWLISTS.get(tool_name)
+    
+    # If no allowlist exists for this tool, allow any extension
+    if not allowed_extensions:
         return None
-    if candidate.suffix.lower() not in allowlist:
-        allowed = ", ".join(sorted(allowlist))
-        return f"File extension is not allowed for {tool_name}. Allowed: {allowed}."
-    return None
+    
+    # Get the file extension (lowercase for case-insensitive comparison)
+    file_extension = candidate.suffix.lower()
+    
+    # Check if the extension is in the allowlist
+    if file_extension in allowed_extensions:
+        return None
+    
+    # Return an error message if the extension is not allowed
+    allowed_list = ", ".join(sorted(allowed_extensions))
+    return f"Extension '{file_extension}' is not allowed for {tool_name}. Allowed extensions: {allowed_list}"
 
 
 def _ensure_size_within_limit(tool_name: str, candidate: Path) -> Optional[str]:
