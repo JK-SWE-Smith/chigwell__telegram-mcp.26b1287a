@@ -262,7 +262,6 @@ def validate_id(*param_names_to_validate):
                     # Handle string IDs
                     if isinstance(value, str):
                         try:
-                            int_value = int(value)
                             if not (-(2**63) <= int_value <= 2**63 - 1):
                                 return (
                                     None,
