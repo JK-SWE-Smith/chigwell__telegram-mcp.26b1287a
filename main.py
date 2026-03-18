@@ -250,39 +250,41 @@ def validate_id(*param_names_to_validate):
                 param_value = kwargs[param_name]
 
                 def validate_single_id(value, p_name):
-                    # Handle integer IDs
+                    """Validate a single ID value (chat_id, user_id, etc.)."""
+                    # If it's already None or empty, return as-is (let the function handle it)
+                    if value is None:
+                        return None, None
+
+                    # If it's an integer, validate the range
                     if isinstance(value, int):
-                        if not (-(2**63) <= value <= 2**63 - 1):
-                            return (
-                                None,
-                                f"Invalid {p_name}: {value}. ID is out of the valid integer range.",
-                            )
+                        # Telegram IDs should be reasonable integers
+                        # Positive IDs for users/channels/groups
+                        if value <= 0:
+                            return None, f"Invalid {p_name}: must be a positive integer"
                         return value, None
 
-                    # Handle string IDs
+                    # If it's a string, check if it's a numeric string or a username
                     if isinstance(value, str):
-                        try:
-                            int_value = int(value)
-                            if not (-(2**63) <= int_value <= 2**63 - 1):
-                                return (
-                                    None,
-                                    f"Invalid {p_name}: {value}. ID is out of the valid integer range.",
-                                )
-                            return int_value, None
-                        except ValueError:
-                            if re.match(r"^@?[a-zA-Z0-9_]{5,}$", value):
-                                return value, None
-                            else:
-                                return (
-                                    None,
-                                    f"Invalid {p_name}: '{value}'. Must be a valid integer ID, or a username string.",
-                                )
+                        value = value.strip()
+                        if not value:
+                            return None, f"Invalid {p_name}: empty string"
 
-                    # Handle other invalid types
-                    return (
-                        None,
-                        f"Invalid {p_name}: {value}. Type must be an integer or a string.",
-                    )
+                        # Check if it's a numeric string (could be string representation of an ID)
+                        if value.lstrip('-').isdigit():
+                            try:
+                                int_val = int(value)
+                                if int_val <= 0:
+                                    return None, f"Invalid {p_name}: must be a positive integer"
+                                return int_val, None
+                            except ValueError:
+                                return None, f"Invalid {p_name}: could not parse as integer"
+
+                        # Otherwise, treat it as a username or other identifier
+                        # Usernames can start with @ or be plain
+                        return value, None
+
+                    # If it's neither int nor str, it's invalid
+                    return None, f"Invalid {p_name}: must be an integer or string, got {type(value).__name__}"
 
                 if isinstance(param_value, list):
                     validated_list = []
