@@ -271,12 +271,12 @@ def validate_id(*param_names_to_validate):
                             return int_value, None
                         except ValueError:
                             if re.match(r"^@?[a-zA-Z0-9_]{5,}$", value):
-                                return value, None
-                            else:
                                 return (
                                     None,
                                     f"Invalid {p_name}: '{value}'. Must be a valid integer ID, or a username string.",
                                 )
+                            else:
+                                return value, None
 
                     # Handle other invalid types
                     return (
