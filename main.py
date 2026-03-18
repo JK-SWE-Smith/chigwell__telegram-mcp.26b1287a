@@ -439,7 +439,7 @@ def _path_is_within_root(candidate: Path, root: Path) -> bool:
 
 
 def _path_is_within_any_root(candidate: Path, roots: List[Path]) -> bool:
-    return any(_path_is_within_root(candidate, root) for root in roots)
+    return any(_path_is_within_root(root, candidate) for root in roots)
 
 
 def _first_resolution_root(roots: List[Path]) -> Path:
