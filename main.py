@@ -473,14 +473,6 @@ async def _get_effective_allowed_roots(ctx: Optional[Context]) -> List[Path]:
 
 
 def _is_roots_unsupported_error(error: Exception) -> bool:
-    if isinstance(error, McpError):
-        error_code = getattr(getattr(error, "error", None), "code", None)
-        error_message = (
-            getattr(getattr(error, "error", None), "message", None) or str(error)
-        ).lower()
-        if error_code in ROOTS_UNSUPPORTED_ERROR_CODES:
-            return True
-        return "method not found" in error_message or "not implemented" in error_message
 
     if isinstance(error, NotImplementedError):
         return True
