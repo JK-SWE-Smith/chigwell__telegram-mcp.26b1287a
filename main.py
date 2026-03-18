@@ -262,7 +262,6 @@ def validate_id(*param_names_to_validate):
                     # Handle string IDs
                     if isinstance(value, str):
                         try:
-                            int_value = int(value)
                             if not (-(2**63) <= int_value <= 2**63 - 1):
                                 return (
                                     None,
@@ -287,7 +286,6 @@ def validate_id(*param_names_to_validate):
                 if isinstance(param_value, list):
                     validated_list = []
                     for item in param_value:
-                        validated_item, error_msg = validate_single_id(item, param_name)
                         if error_msg:
                             return log_and_format_error(
                                 func.__name__,
