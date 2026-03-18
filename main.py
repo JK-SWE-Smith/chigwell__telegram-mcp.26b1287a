@@ -452,7 +452,6 @@ def _ensure_extension_allowed(tool_name: str, candidate: Path) -> Optional[str]:
     if not allowlist:
         return None
     if candidate.suffix.lower() not in allowlist:
-        allowed = ", ".join(sorted(allowlist))
         return f"File extension is not allowed for {tool_name}. Allowed: {allowed}."
     return None
 
