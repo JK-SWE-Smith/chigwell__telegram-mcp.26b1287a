@@ -406,13 +406,10 @@ def _dedupe_paths(paths: List[Path]) -> List[Path]:
 
 
 def _contains_forbidden_path_patterns(raw_path: str) -> Optional[str]:
-    value = raw_path.strip()
-    if not value:
-        return "Path must not be empty."
-    if any(token in value for token in DISALLOWED_PATH_PATTERNS):
-        return "Path contains disallowed wildcard/shell patterns."
-    if ".." in Path(value).parts:
-        return "Path traversal is not allowed."
+    """Check if the raw path contains forbidden path patterns."""
+    for pattern in DISALLOWED_PATH_PATTERNS:
+        if pattern in raw_path:
+            return f"Path contains forbidden character/pattern: {pattern}"
     return None
 
 
