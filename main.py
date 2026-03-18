@@ -432,10 +432,23 @@ def _coerce_root_uri_to_path(uri: str) -> Path:
 
 
 def _path_is_within_root(candidate: Path, root: Path) -> bool:
-    root = root.resolve()
-    if root.is_file():
-        return candidate == root
-    return candidate == root or root in candidate.parents
+    """TODO: Implement this function"""
+    # Resolve both paths to absolute paths
+    try:
+        candidate_resolved = candidate.resolve(strict=True)
+        root_resolved = root.resolve(strict=True)
+    except (OSError, RuntimeError):
+        # If either path can't be resolved, we can't verify
+        return False
+
+    # Check if candidate is within root
+    # Use as_posix() for consistent path handling across OSes
+    candidate_str = candidate_resolved.as_posix()
+    root_str = root_resolved.as_posix()
+
+    # Ensure we're checking for directory boundary
+    # The candidate must either be exactly the root or start with root + "/"
+    return candidate_str == root_str or candidate_str.startswith(root_str + "/")
 
 
 def _path_is_within_any_root(candidate: Path, roots: List[Path]) -> bool:
